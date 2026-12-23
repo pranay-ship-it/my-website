@@ -372,7 +372,7 @@ section.au{padding:clamp(96px,11vw,180px) var(--gut) clamp(72px,8vw,130px);overf
 .au :focus-visible{outline:2px solid var(--au-pri);outline-offset:3px}
 .au-show{position:relative;width:min(1240px,100%,150svh);margin:clamp(40px,4.6vw,76px) auto 0;padding:0 7% 5% 0;perspective:1800px}
 .mac,.phone{position:relative}
-.au-show::before{content:"";position:absolute;left:50%;width:100vw;margin-left:-50vw;top:34%;bottom:-4.6%;background:#e6afe8}
+.au-show::before{content:"";position:absolute;z-index:-1;left:50%;width:100vw;margin-left:-50vw;top:34%;bottom:-4.6%;background:#e6afe8}
 .mac{border-radius:1.5%/2.31%;overflow:hidden;transform-origin:50% 100%}
 .mac img,.phone img{width:100%;display:block}
 .phone{position:absolute;right:0;bottom:0;width:22.5%;padding:.75%;background:#050606;border-radius:14.6%/7.2%;box-shadow:0 0 0 1px var(--au-line)}
