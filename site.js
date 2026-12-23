@@ -243,39 +243,91 @@ function startCrowd() {
   addEventListener('resize', () => { size(); redraw(); });
 }
 
-/* ---------- Battle pass ---------- */
+/* ---------- Battle pass ----------
+   Twenty pieces hang from one rail that climbs in a circle. Scrolling turns the rail:
+   the next piece comes to the front and unlocks, and the points climb with it. */
 function startPass() {
-  const btn = $('#run'), track = $('#track'), rack = $('#rack'), out = $('#points');
-  const tees = $$('img', rack), tiers = $$('li', track);
-  let held = false, speed = 0, pts = 0, slide = 0, last = 0, id = 0, got = 0;
-  const paint = () => {
-    track.style.setProperty('--run', pts / 10 + '%'); track.style.setProperty('--slide', slide + 'px');
-    track.setAttribute('aria-valuenow', Math.round(pts));
-    const room = rack.offsetWidth - rack.parentElement.clientWidth;
-    rack.style.transform = room > 0 ? `translateX(${-room * ease(120, 900, pts)}px)` : '';
-    const now = Math.floor(pts / 250);
-    tees.forEach((e, i) => e.classList.toggle('got', i < now)); tiers.forEach((e, i) => e.classList.toggle('got', i < now));
-    if (now !== got || !held) out.setAttribute('aria-live', 'polite'); else out.setAttribute('aria-live', 'off');
-    got = now;
-    out.textContent = pts >= 1000 ? 'Legendary' : Math.round(pts) + ' points';
-    btn.textContent = pts >= 1000 && !held ? 'Run it again' : 'Hold to run';
+  const pass = $('#pass'); if (still || !pass) return;
+  const pin = $('.pass-pin', pass), pieces = $$('li', pass), words = $$('h3', pass), rails = $$('.pole', pass), pens = rails.map(c => c.getContext('2d'));
+  if (!pens[0]) return;
+  pass.classList.add('climb');
+  const tag = $('.price-tag', pass), card = $('.card', tag), total = $('.score b', pass), stand = $('.stand', pass), string = $('.string path', pass), last = pieces.length - 1, turn = Math.PI * 2 / 8;
+  // Points needed for each piece: 100, 300, 600 … 21,000
+  const need = i => 50 * (i + 1) * (i + 2);
+  const names = words.map(e => e.textContent.trim());
+  let w, h, small, piece, tagW, radius, front, rise, cx, dpr;
+  const size = () => {
+    w = pin.clientWidth; h = pin.clientHeight; small = w < 860; dpr = Math.min(devicePixelRatio || 1, 1.5);
+    // Clear of the sentence above, and on a phone of the price card and points below
+    front = small ? Math.max(182, h * .235) : Math.max(172, h * .195);
+    piece = small ? Math.min(w * .78, (h - 246 - front) / 1.27) : Math.min(h * .46, w * .32); tagW = small ? w - 36 : Math.min(270, w * .24);
+    radius = small ? w * .84 : Math.min(w * .5, h * 1.05); rise = h * (small ? .1 : .125); cx = w / 2;
+    pass.style.setProperty('--piece', piece + 'px'); pass.style.setProperty('--tag', tagW + 'px');
+    rails.forEach(c => { c.width = w * dpr; c.height = h * dpr; });
+    words.forEach(e => { const t = e.firstElementChild; e.style.setProperty('--word', '100px'); e.style.setProperty('--word', 100 * w * .95 / t.offsetWidth + 'px'); });
   };
-  const tick = t => {
-    const dt = Math.min(.25, (t - (last || t)) / 1000); last = t;
-    speed += ((held ? 230 : 0) - speed) * Math.min(1, dt * (held ? 2.2 : 5));
-    if (pts < 1000) pts = Math.min(1000, pts + speed * dt);
-    slide += speed * dt * 1.6; paint();
-    if (held || speed > 1) id = requestAnimationFrame(tick); else { id = last = 0; speed = 0; paint(); }
+  // Where a point on the rail lands on screen; d is how many pieces ahead of the front it is
+  const place = d => { const a = d * turn, z = Math.cos(a), s = 1 / (1 + .55 * (1 - z)); return { x: cx + radius * Math.sin(a) * s, y: h * .3 + (front - d * rise - h * .3) * s, z, s, a }; };
+  let at = -1, was = -1, tilt = 0, push = 0, clock = 0, shown = -1;
+  const draw = t => {
+    const dt = Math.min(.05, t - clock || .016); clock = t;
+    // Each piece rests at the front for a moment, then the rail moves on
+    const raw = Math.min(last, -1 + progress(pass) * (last + 1.5)), step = Math.floor(raw), goal = step + ease(.12, .88, raw - step);
+    at += (goal - at) * (1 - Math.exp(-dt * 13)); if (Math.abs(goal - at) < .0004) at = goal;
+    const speed = (at - was) / dt; was = at;
+    push += (-tilt * 90 - push * 6 - speed * 34) * dt; tilt = clamp(tilt + push * dt, -16, 16);
+
+    pieces.forEach((e, i) => {
+      const d = i - at, hide = Math.abs(d) > 6.4;
+      if (hide) { if (!e.off) { e.off = true; e.style.visibility = 'hidden'; } return; }
+      if (e.off !== false) { e.off = false; e.style.visibility = 'visible'; }
+      const p = place(d), near = Math.max(0, 1 - Math.abs(d)), locked = ease(.1, .55, d), glow = mix(.34, 1, ease(-1, .85, p.z)) * (1 - locked), s = p.s * (1 + near * .12);
+      e.style.transform = `translate(${p.x.toFixed(1)}px,${(p.y - piece * .012).toFixed(1)}px) translateX(-50%) perspective(1100px) rotateY(${(Math.sin(p.a) * 46).toFixed(1)}deg) rotate(${(tilt * (1 - near * .45)).toFixed(2)}deg) scale(${s.toFixed(4)})`;
+      e.style.filter = `brightness(${glow.toFixed(2)}) invert(${(locked * mix(.09, .17, (p.z + 1) / 2)).toFixed(3)})`;
+      e.style.opacity = (1 - ease(5.2, 6.4, Math.abs(d))).toFixed(2);
+      e.style.zIndex = Math.round(50 + p.z * 45) + (p.z > 0 ? 60 : 0);
+    });
+
+    // The rail: mint as far as you have climbed, grey beyond
+    pens.forEach(g => { g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); g.lineCap = 'round'; });
+    let a = place(-6.6);
+    for (let n = -66; n < 66; n++) {
+      // The rail begins just below the first piece and ends just past the last
+      const d = n / 10, b = place(d + .1); if (d + at < -1.6 || d + at > last + .5) { a = b; continue; }
+      const g = pens[a.z > 0 ? 1 : 0], lit = n < 0, k = mix(.34, 1, ease(-1, .85, a.z)) * (1 - ease(5.2, 6.6, Math.abs(d)));
+      g.globalAlpha = k; g.lineWidth = (small ? 6 : 9) * a.s; g.strokeStyle = lit ? '#3cc9b1' : '#4a4a4a';
+      g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); a = b;
+    }
+    const tip = place(0), g = pens[1]; g.globalAlpha = 1; g.fillStyle = '#eafffa'; g.shadowColor = '#3cc9b1'; g.shadowBlur = 24 * dpr;
+    g.beginPath(); g.arc(tip.x, tip.y, small ? 6 : 9, 0, 7); g.fill(); g.shadowBlur = 0;
+
+    // The string runs from the piece to the hole in its tag
+    const inn = ease(-.75, -.2, at), tx = cx + piece * .63, ty = h * .47;
+    if (!small) {
+      const sx = cx + piece * .1, sy = front + piece * .5, ex = tx + tagW / 2, ey = ty + 21;
+      string.setAttribute('d', `M${sx.toFixed(1)},${sy.toFixed(1)}C${(sx + (ex - sx) * .5).toFixed(1)},${(sy - piece * .16).toFixed(1)} ${(ex - tilt * 2).toFixed(1)},${(ey - piece * .3).toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)}`); string.style.opacity = inn;
+    }
+
+    // One word per level, passing behind the rail as you climb
+    words.forEach((e, i) => {
+      const v = Math.max((at - (i * 5 + 2)) / 5, i ? -9 : -.3), y = (ease(.38, .62, v) - ease(.38, .62, -v)) * 1.05 + v * .1, on = Math.abs(v) < .66;
+      e.style.visibility = on ? 'visible' : 'hidden'; if (on) e.style.transform = `translateY(${(y * h).toFixed(1)}px)`;
+    });
+
+    // The swing tag turns over between pieces
+    const now = clamp(Math.round(at), 0, last), half = at < 0 ? 0 : at - now;
+    if (now !== shown) { shown = now; card.innerHTML = $('.info', pieces[now]).innerHTML; const s = $('s', card), k = s.textContent.length; s.removeAttribute('title'); s.innerHTML = '$'.repeat(k) + `<u>${'$'.repeat(4 - k)}</u>`; }
+    tag.style.opacity = inn; tag.style.transform = small ? `translate(18px,${(front + piece * 1.27).toFixed(1)}px)` : `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) rotate(${(4 + tilt * .8).toFixed(2)}deg)`;
+    card.style.transform = small ? `rotateX(${(half * -180).toFixed(1)}deg)` : `rotateY(${(half * 180).toFixed(1)}deg)`;
+
+    const base = Math.floor(at), pts = at <= -1 ? 0 : mix(base < 0 ? 0 : need(base), need(Math.min(last, base + 1)), at - base);
+    const text = (Math.round(pts / 10) * 10).toLocaleString('en-US'); if (total.textContent !== text) total.textContent = text;
+    const open = clamp(Math.floor(at + .5) + 1, 0, last + 1), line = open ? `${names[Math.floor((open - 1) / 5)]} level, ${open} of ${last + 1} unlocked` : `0 of ${last + 1} unlocked`;
+    if (stand.textContent !== line) stand.textContent = line;
   };
-  const go = () => { if (held) return; if (pts >= 1000) { pts = 0; speed = 0; } held = true; btn.classList.add('down'); if (!id) { last = 0; id = requestAnimationFrame(tick); } };
-  const stop = () => { held = false; btn.classList.remove('down'); };
-  btn.addEventListener('pointerdown', e => { if (e.button) return; btn.setPointerCapture(e.pointerId); go(); });
-  for (const e of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur']) btn.addEventListener(e, stop);
-  btn.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); go(); } });
-  btn.addEventListener('keyup', stop);
-  btn.addEventListener('contextmenu', e => e.preventDefault());
-  addEventListener('resize', paint);
-  paint();
+  size(); draw(0);
+  new ResizeObserver(size).observe(pin); document.fonts?.ready.then(size);
+  loop(pass, draw);
 }
 
 /* ---------- Professor's letter: words light up as they are read ---------- */

@@ -178,27 +178,57 @@
     </div>
   </div>
 
-  <div class="pass band" id="pass" data-bg="#0a0a0a" data-fg="#fff">
-    <div class="pass-head">
-      <p class="say">Think of it as a battle pass, but for fitness.</p>
-      <p>Hold the button and run. Each milestone unlocks the next shirt from the first collection.</p>
-    </div>
-    <div class="rack-view">
-      <div class="rack" id="rack">
-        <img style="left:5.8%;top:0;width:28.3%" width="424" height="639" src="assets/tee1.webp" alt="Red shirt printed Athlete" loading="lazy">
-        <img style="left:31.9%;top:4%;width:27.1%" width="406" height="618" src="assets/tee2.webp" alt="Black shirt printed Passion three times" loading="lazy">
-        <img style="left:52.3%;top:3%;width:27.8%" width="415" height="668" src="assets/tee3.webp" alt="Navy shirt printed Take Pride in Passion, Fitzura, Professional" loading="lazy">
-        <img style="left:74.9%;top:3%;width:25.1%" width="375" height="650" src="assets/tee4.webp" alt="White shirt with a runner and the word Legendary" loading="lazy">
+  <div class="pass" id="pass" data-bg="#0a0a0a" data-fg="#fff">
+    <div class="pass-pin">
+      <canvas class="pole" aria-hidden="true"></canvas><canvas class="pole near" aria-hidden="true"></canvas>
+      <div class="pass-head">
+        <p class="say">Think of it as a battle pass, but for fitness.</p>
+        <p>Whenever a user unlocks a level, a new apparel collection unlocks from which the user can buy.</p>
       </div>
-    </div>
-    <div class="track" id="track" role="progressbar" aria-label="Battle pass progress" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="0">
-      <i></i>
-      <ol><li>Athlete</li><li>Passion</li><li>Professional</li><li>Legendary</li></ol>
-    </div>
-    <div class="run-row">
-      <button id="run" type="button">Hold to run</button>
-      <p id="points" aria-live="polite">0 points</p>
-      <p class="fine">The points are made up. The shirts are real.</p>
+      <section class="level l1">
+        <h3><span>Athlete</span></h3>
+        <ol>
+          <li><img width="1000" height="1200" src="assets/fitzura/athlete.webp" alt="Red Fitzura T-shirt printed Athlete" loading="lazy" decoding="async"><p class="info"><b>Fitzura</b><span>Athlete T-shirt</span><i>From the first collection</i><em>$40–$50</em><s title="Price band 1 of 4">$</s></p></li>
+          <li><img width="1000" height="1200" src="assets/fitzura/socks.webp" alt="White Adidas crew socks with three black stripes and mint heels" loading="lazy" decoding="async"><p class="info"><b>Fitzura × Adidas</b><span>Crew socks</span><i>Ribbed cotton</i><em>$15–$20</em><s title="Price band 1 of 4">$</s></p></li>
+          <li><img width="1000" height="1200" src="assets/fitzura/cap.webp" alt="Blue, white and red cap with a red Nike swoosh" loading="lazy" decoding="async"><p class="info"><b>Fitzura × Nike</b><span>Running cap</span><i>Quick-dry</i><em>$25–$35</em><s title="Price band 1 of 4">$</s></p></li>
+          <li><img width="1000" height="1200" src="assets/fitzura/shorts.webp" alt="Orange shorts with white side panels and the Puma cat on one leg" loading="lazy" decoding="async"><p class="info"><b>Fitzura × Puma</b><span>Training shorts</span><i>Light woven fabric</i><em>$35–$45</em><s title="Price band 1 of 4">$</s></p></li>
+          <li><img width="1000" height="1200" src="assets/fitzura/tank.webp" alt="Mint tank top with black trim and the Under Armour logo" loading="lazy" decoding="async"><p class="info"><b>Fitzura × Under Armour</b><span>Tank top</span><i>Open mesh</i><em>$35–$45</em><s title="Price band 1 of 4">$</s></p></li>
+        </ol>
+      </section>
+      <section class="level l2">
+        <h3><span>Advanced</span></h3>
+        <ol>
+          <li><img width="1000" height="1200" src="assets/fitzura/advanced.webp" alt="Black Fitzura T-shirt printed Passion three times" loading="lazy" decoding="async"><p class="info"><b>Fitzura</b><span>Passion T-shirt</span><i>From the first collection</i><em>$40–$50</em><s title="Price band 1 of 4">$</s></p></li>
+          <li><img width="1000" height="1200" src="assets/fitzura/longsleeve.webp" alt="Purple long-sleeve top with lime cuffs and a lime Nike swoosh" loading="lazy" decoding="async"><p class="info"><b>Fitzura × Nike</b><span>Long-sleeve top</span><i>Sweat-wicking knit</i><em>$60–$75</em><s title="Price band 2 of 4">$$</s></p></li>
+          <li><img width="1000" height="1200" src="assets/fitzura/trackpants.webp" alt="Navy track pants with the Adidas logo and three white stripes" loading="lazy" decoding="async"><p class="info"><b>Fitzura × Adidas</b><span>Track pants</span><i>Tapered, brushed lining</i><em>$65–$85</em><s title="Price band 2 of 4">$$</s></p></li>
+          <li><img width="1000" height="1200" src="assets/fitzura/hoodie.webp" alt="Grey hoodie with a red New Balance logo" loading="lazy" decoding="async"><p class="info"><b>Fitzura × New Balance</b><span>Hoodie</span><i>Heavy brushed fleece</i><em>$80–$100</em><s title="Price band 2 of 4">$$</s></p></li>
+          <li><img width="1000" height="1200" src="assets/fitzura/tights.webp" alt="Berry training tights with the Lululemon logo on the waistband" loading="lazy" decoding="async"><p class="info"><b>Fitzura × Lululemon</b><span>Training tights</span><i>Four-way stretch</i><em>$90–$110</em><s title="Price band 2 of 4">$$</s></p></li>
+        </ol>
+      </section>
+      <section class="level l3">
+        <h3><span>Professional</span></h3>
+        <ol>
+          <li><img width="1000" height="1200" src="assets/fitzura/professional.webp" alt="Navy Fitzura T-shirt printed Take Pride in Passion, Professional" loading="lazy" decoding="async"><p class="info"><b>Fitzura</b><span>Professional T-shirt</span><i>From the first collection</i><em>$50–$60</em><s title="Price band 1 of 4">$</s></p></li>
+          <li><img width="1000" height="1200" src="assets/fitzura/halfzip.webp" alt="Sage green half-zip top with the Lululemon logo" loading="lazy" decoding="async"><p class="info"><b>Fitzura × Lululemon</b><span>Half-zip</span><i>Merino blend</i><em>$120–$140</em><s title="Price band 3 of 4">$$$</s></p></li>
+          <li><img width="1000" height="1200" src="assets/fitzura/duffel.webp" alt="Black duffel bag with mint straps and a large Adidas logo" loading="lazy" decoding="async"><p class="info"><b>Fitzura × Adidas</b><span>Duffel bag</span><i>Coated base, shoe pocket</i><em>$120–$150</em><s title="Price band 3 of 4">$$$</s></p></li>
+          <li><img width="1000" height="1200" src="assets/fitzura/wind.webp" alt="Blue, red and white windbreaker with a Nike swoosh" loading="lazy" decoding="async"><p class="info"><b>Fitzura × Nike</b><span>Windbreaker</span><i>Water-resistant shell</i><em>$130–$160</em><s title="Price band 3 of 4">$$$</s></p></li>
+          <li><img width="1000" height="1200" src="assets/fitzura/shoe.webp" alt="White running shoes with orange and mint panels and the On logo" loading="lazy" decoding="async"><p class="info"><b>Fitzura × On</b><span>Running shoes</span><i>Cushioned foam</i><em>$140–$170</em><s title="Price band 3 of 4">$$$</s></p></li>
+        </ol>
+      </section>
+      <section class="level l4">
+        <h3><span>Legendary</span></h3>
+        <ol>
+          <li><img width="1000" height="1200" src="assets/fitzura/legendary.webp" alt="White Fitzura T-shirt with a runner and the word Legendary" loading="lazy" decoding="async"><p class="info"><b>Fitzura</b><span>Legendary T-shirt</span><i>From the first collection</i><em>$50–$60</em><s title="Price band 1 of 4">$</s></p></li>
+          <li><img width="1000" height="1200" src="assets/fitzura/shell.webp" alt="Lime hooded rain shell with the Adidas logo and black stripes down the sleeves" loading="lazy" decoding="async"><p class="info"><b>Fitzura × Adidas</b><span>Rain shell</span><i>Waterproof, taped seams</i><em>$220–$260</em><s title="Price band 4 of 4">$$$$</s></p></li>
+          <li><img width="1000" height="1200" src="assets/fitzura/race.webp" alt="Pink race shoes with a yellow Nike swoosh and a tall white sole" loading="lazy" decoding="async"><p class="info"><b>Fitzura × Nike</b><span>Race shoes</span><i>Carbon plate</i><em>$250–$285</em><s title="Price band 4 of 4">$$$$</s></p></li>
+          <li><img width="1000" height="1200" src="assets/fitzura/down.webp" alt="Green quilted down jacket with the Lululemon logo" loading="lazy" decoding="async"><p class="info"><b>Fitzura × Lululemon</b><span>Down jacket</span><i>Goose down</i><em>$300–$350</em><s title="Price band 4 of 4">$$$$</s></p></li>
+          <li><img width="1000" height="1200" src="assets/fitzura/varsity.webp" alt="Burgundy varsity jacket with cream leather sleeves and a Nike swoosh patch" loading="lazy" decoding="async"><p class="info"><b>Fitzura × Nike</b><span>Varsity jacket</span><i>Wool and leather</i><em>$400–$450</em><s title="Price band 4 of 4">$$$$</s></p></li>
+        </ol>
+      </section>
+      <svg class="string" aria-hidden="true"><path/></svg>
+      <div class="price-tag" aria-hidden="true"><div class="card"></div></div>
+      <div class="score" aria-hidden="true"><p><b>0</b> points</p><p class="stand">0 of 20 unlocked</p></div>
+      <p class="fine">The four Fitzura T-shirts are real. The brand pieces are mockups, with example points and prices.</p>
     </div>
   </div>
 
