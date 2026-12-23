@@ -15,7 +15,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2305070f'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=Manrope:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=DM+Mono&family=Manrope:wght@400;500;600&display=swap">
 <link rel="preload" as="image" href="assets/plate.webp">
 <link rel="preload" as="image" href="assets/figure.webp">
 <link rel="stylesheet" href="site.css">
@@ -461,7 +461,7 @@
     </div>
   </article>
 
-  <article class="whole" id="whole" data-bg="#f1f3f1" data-fg="#14130f">
+  <article class="whole" id="whole" data-bg="#fbfbfb" data-fg="#001316">
     <div class="whole-pin">
       <canvas id="maze" aria-hidden="true"></canvas>
       <i class="veil"></i>
@@ -473,7 +473,8 @@
         <li class="so">And so Audria became coordination intelligence for AI-first teams.</li>
         <li>Audria sees the whole maze from above. It takes in 100% of the work communication that happens in a team, so in-person conversations, online meetings, Slack, Gmail, Jira and Claude, to find the gaps and show the best path.</li>
       </ol>
-      <figure class="w-maze"><img width="1400" height="1400" src="assets/audria/maze.webp" alt="A maze seen from above, with a red line showing the way through and people following it" loading="lazy"></figure>
+      <figure class="w-maze"><img width="1400" height="1400" src="assets/audria/maze.webp" alt="A maze seen from above, with a hand laying a path of lime tiles through it and people following the path" loading="lazy"></figure>
+      <svg class="lay" width="1" height="1" aria-hidden="true"><use href="#hold" transform="scale(-1 1) translate(-228.3 -184.7)"/></svg>
       <ul class="gaps" aria-label="What nobody sees from inside the maze">
         <li>Two people doing <br>the same work</li>
         <li>Decisions that <br>contradict each other</li>
@@ -485,7 +486,7 @@
 </section>
 
 <!-- Now: the current apps, in Audria's own design system -->
-<section id="now" class="au" data-age="26,26" data-nav="audria" data-bg="#141716" data-fg="#eef0ef">
+<section id="now" class="au" data-age="26,26" data-nav="audria" data-bg="#001316" data-fg="#fbfbfb">
   <div class="au-head">
     <h2>Audria for Mac and iPhone</h2>
     <p>Audria turns workplace conversations into shared context, clear owners and next steps.</p>
@@ -500,6 +501,38 @@
   </div>
   <p class="au-note">People and meetings shown are sample data.</p>
   <div class="au-end">
+    <svg class="build" viewBox="0 0 1280 640" role="img" aria-label="Four hands laying coloured tiles into the shape of a check mark">
+      <defs>
+        <g id="hold">
+          <path fill="var(--sleeve)" d="M37 69 5 198-2963-522l32-129z"/>
+          <path fill="var(--skin)" d="M50 95 101.7 107.3C133 101.7 163 108 189.3 128.3L222 134v35l-54 16 49 55a9 9 0 0 1-9 3l-61-15-4-3.3C110 218 90 202 80 194l-45-11z"/>
+          <path fill="var(--shade)" d="m55 157 31.7 9L80 194l-45-11z"/>
+          <rect fill="#d7f214" x="-46.4" y="-46.4" width="92.8" height="92.8" rx="11" transform="translate(228.3 184.7) rotate(45)"/>
+          <path fill="var(--skin)" d="M140 104 189.3 128.3 213 134h9a17.5 17.5 0 0 1 0 35l-44-.5-38-2z"/>
+          <path fill="none" stroke="var(--crease)" stroke-width="3.6" stroke-linecap="round" d="m131.7 172 81.6 1.3"/><path fill="none" stroke="var(--shade)" stroke-width="3.6" stroke-linecap="round" d="M217 139c9 0 14.5 6 14.5 15"/>
+          <rect fill="var(--cuff)" x="-18.5" y="-68" width="37" height="136" rx="9" transform="translate(36.7 137.3) rotate(14)"/>
+        </g>
+        <g id="place">
+          <rect fill="var(--tile)" x="-45" y="-45" width="90" height="90" rx="10.8" transform="translate(900 175) rotate(4)"/>
+          <path fill="var(--sleeve)" d="m1106 31 940-342 47 123-941 342z"/>
+          <path fill="var(--skin)" d="M911.7 114.2 970 94.3l16.7-7.6C1003 76.7 1026.7 75 1046.7 76L1090 60l30 85-46 15c-14 20-28 30-48 37l-71 20.5a14.2 14.2 0 0 1-17-20.5 14 14 0 0 1-19-22.5 14.5 14.5 0 0 1-9-28.5 15 15 0 0 1 5-30.8z"/>
+          <path fill="var(--shade)" d="m1065.7 132.7 40-14 12 28-43.7 13.3z"/>
+          <path fill="none" stroke="var(--crease)" stroke-width="3.6" stroke-linecap="round" d="m915 145 66.7-24.3M918 172l72.7-25.3M940.7 191.7l58.3-21"/>
+          <rect fill="var(--cuff)" x="-18.5" y="-69" width="37" height="138" rx="9" transform="translate(1112 99) rotate(-20)"/>
+        </g>
+      </defs>
+      <g class="tiles"><rect class="t" x="-36.9" y="-36.9" width="73.8" height="73.8" rx="8.9" style="--x:358.5px;--y:328px" fill="#00bfdc"/><rect class="t gap" x="-36.9" y="-36.9" width="73.8" height="73.8" rx="8.9" style="--x:415px;--y:384.5px" fill="none"/><rect class="t" x="-36.9" y="-36.9" width="73.8" height="73.8" rx="8.9" style="--x:471.5px;--y:441px" fill="#00bfdc"/><rect class="t" x="-36.9" y="-36.9" width="73.8" height="73.8" rx="8.9" style="--x:528px;--y:497.5px" fill="#4dd2e7"/><rect class="t" x="-36.9" y="-36.9" width="73.8" height="73.8" rx="8.9" style="--x:584.5px;--y:441px" fill="#004c58"/><rect class="t gap" x="-36.9" y="-36.9" width="73.8" height="73.8" rx="8.9" style="--x:641px;--y:384.5px" fill="none"/><rect class="t" x="-36.9" y="-36.9" width="73.8" height="73.8" rx="8.9" style="--x:697.5px;--y:328px" fill="#00869a"/><rect class="t" x="-36.9" y="-36.9" width="73.8" height="73.8" rx="8.9" style="--x:754px;--y:271.5px" fill="#00bfdc"/><rect class="t" x="-36.9" y="-36.9" width="73.8" height="73.8" rx="8.9" style="--x:810.5px;--y:215px" fill="#4dd2e7"/><rect class="t gap" x="-36.9" y="-36.9" width="73.8" height="73.8" rx="8.9" style="--x:867px;--y:158.5px" fill="none"/><rect class="t" x="-36.9" y="-36.9" width="73.8" height="73.8" rx="8.9" style="--x:923.5px;--y:102px" fill="#00bfdc"/></g>
+      <g class="h h1"><use href="#hold"/></g>
+      <g class="h h2"><use href="#place"/></g>
+      <g class="h h3"><use href="#place" transform="translate(415 524) rotate(-46) scale(-1 1) translate(-905 -165)"/></g>
+      <g class="h h4">
+        <path fill="#a54b36" d="m1040 462 900 448-60 118-898-450z"/>
+        <path fill="#a9674e" d="M804.8 355.5 905.7 406.7C935 415 960.7 435 979 451l44 22-40 80-45.4-23c-28.6-2.3-46.6-8.5-63.1-16a16 16 0 0 1-28-34 16.3 16.3 0 0 1 4-27 14.7 14.7 0 0 1 14.8-28.7L789 386a17 17 0 0 1 15.8-30.5z"/>
+        <path fill="#8c4f3a" d="m949.7 505 40 19.5-17 32-35-26.5z"/>
+        <path fill="none" stroke="#5a2a20" stroke-width="3.6" stroke-linecap="round" d="m866 425.4 20 8M866 442.7c0 12 5 18 11 20.3l52.5 3"/><path fill="none" stroke="#8c4f3a" stroke-width="4" stroke-linecap="round" d="M814 366c-10-6-20-3-23 4s2 12 9 15"/>
+        <rect fill="#fff6ee" x="-18.5" y="-69" width="37" height="138" rx="9" transform="translate(1008 516) rotate(26.5)"/>
+      </g>
+    </svg>
     <p>Right now, I’m building</p>
     <a class="au-logo" href="https://audria.tech/" target="_blank" rel="noopener"><svg viewBox="0 0 154.21 41.4" role="img" aria-label="Audria"><path class=ring d="M26.1,9.78c1.01.03,1.98.44,2.69,1.12h.01-.02s.19.21.19.21c.7.77,1.07,1.76,1.04,2.78-.01.29-.05.58-.12.86-1.36,5.63-3.52,10.67-5.09,13.9-.77,1.6-2.29,2.69-4.05,2.92-.21.03-.44.04-.67.04h-.15c-1.47-.04-2.87-.71-3.82-1.82l-5.2-6.05c-.85-1-1.3-2.27-1.27-3.56.05-1.43.64-2.74,1.7-3.7,2.72-2.5,7.36-5.69,14.05-6.64.21-.04.45-.04.69-.04ZM25.68,11.65c-6.24.89-10.54,3.84-13.06,6.17-.68.63-1.07,1.48-1.09,2.39-.03.85.26,1.66.82,2.31l5.12,5.97.09.1c.74.86,1.86,1.3,2.99,1.15,1.14-.14,2.13-.85,2.63-1.89,1.52-3.13,3.62-8.03,4.96-13.54.04-.16.06-.32.06-.47.02-.54-.18-1.07-.56-1.49-.41-.44-.98-.7-1.58-.72-.12-.01-.25,0-.38.02Z"/><path class=ring d="M26.9,4.8c2.51.06,4.83,1.25,6.37,3.26,1.15,1.49,1.75,3.36,1.7,5.25-.02.58-.1,1.16-.24,1.73-1.6,6.59-4.09,12.41-5.89,16.12-1.62,3.33-5,5.43-8.68,5.43h-.27c-2.74-.08-5.23-1.27-7.02-3.35l-5.74-6.69c-1.57-1.82-2.39-4.15-2.33-6.55.08-2.6,1.17-5.01,3.1-6.79,3.39-3.13,9.2-7.13,17.57-8.32.47-.08.94-.1,1.42-.09h.02ZM26.85,6.77c-.36-.01-.73.01-1.08.06-7.88,1.13-13.34,4.87-16.53,7.81-1.55,1.43-2.43,3.35-2.48,5.42-.05,1.9.6,3.76,1.86,5.22l5.74,6.69c1.38,1.62,3.31,2.55,5.42,2.66h.16c3.02.11,5.81-1.61,7.13-4.32,1.76-3.63,4.2-9.32,5.75-15.72h.03c.1-.43.16-.87.17-1.31.04-1.43-.42-2.86-1.3-4-1.18-1.53-2.95-2.45-4.87-2.5Z"/><path class=ring d="M27.33,0c3.86.11,7.44,1.94,9.77,5,1.76,2.31,2.68,5.17,2.61,8.07-.02.88-.14,1.77-.35,2.65-1.76,7.24-4.5,13.63-6.47,17.7-2.36,4.88-7.34,7.97-12.74,7.97h-.39c-4.01-.11-7.69-1.86-10.32-4.93l-6.01-7C1.12,26.8-.09,23.37,0,19.86c.12-3.82,1.74-7.36,4.56-9.98C8.56,6.21,15.36,1.53,25.15.12c.74-.1,1.47-.14,2.18-.12ZM27.28,2.03c-.59-.02-1.21.02-1.84.11-9.28,1.32-15.72,5.74-19.49,9.22-2.44,2.24-3.83,5.28-3.92,8.55-.09,3.01.96,5.94,2.93,8.24l6.01,7.01c2.22,2.58,5.3,4.07,8.67,4.21h.17c4.79.15,9.18-2.54,11.26-6.83,1.93-3.97,4.6-10.21,6.32-17.29h0c.18-.72.28-1.47.3-2.22.08-2.44-.71-4.84-2.19-6.78-1.97-2.59-4.98-4.13-8.23-4.22Z"/><path d="M143.24,14.22c6.29,0,10.97,4.14,10.97,11.25v10.74h-4.27l-.26-2.34c-.04-.34-.45-.45-.66-.19-1.6,1.95-4.03,3-6.52,3-5.79,0-10.33-4.59-10.33-11.2s4.77-11.25,11.05-11.25h.02ZM143.22,18.55c-3.49,0-6.24,2.8-6.24,6.93s2.62,6.88,6.24,6.88c3.11,0,6.19-2.52,6.19-6.88s-2.88-6.93-6.19-6.93Z"/><path d="M71.9,26.84c0,3.4,1.52,5.42,4.63,5.42,3.13.05,4.63-2.02,4.63-5.37v-12.21h4.81v12.57c0,5.42-3.72,9.46-9.45,9.41-5.91,0-9.45-3.95-9.45-9.46v-12.52h4.81v12.16Z"/><path d="M109.95,25.32c0,7.07-5.04,11.33-10.92,11.33-6.19,0-10.97-4.77-10.97-11.2,0-6.65,4.5-11.23,10-11.23,2.32,0,4.6.91,6.24,2.46.3.28.78.05.78-.35V4.95h4.86v20.37ZM98.89,18.54c-3.44,0-6.01,2.8-6.01,6.93s2.71,6.88,6.15,6.88c3.22,0,6.1-2.52,6.1-6.88h-.01c0-4.45-3.08-6.93-6.24-6.93Z"/><path d="M52.12,4.95c1.54,0,2.93.96,3.48,2.4l11.02,28.85h-5.27l-1.81-4.89c-.57-1.53-2.03-2.55-3.66-2.55h-10.27l-2.75,7.43h-5.24l11.02-28.85c.55-1.45,1.94-2.4,3.48-2.4ZM52.03,10.4c-.08.41-.23,1.01-.46,1.65l-4.5,12.39h10.05l-4.5-12.39c-.23-.64-.41-1.24-.51-1.65h-.08Z"/><path d="M120.7,14.23c.97,0,1.74.13,2.57.31v4.4c-.83-.08-1.33-.05-1.65-.05-2.83,0-4.49,1.29-4.49,4.91v12.39h-4.81v-13.21c0-5.32,3.21-8.77,8.4-8.77h-.01Z"/><path d="M130.02,36.19h-4.82V14.68h4.82v21.51Z"/><path d="M127.64,4.73c1.75,0,3.08,1.34,3.08,3.08s-1.38,3.03-3.08,3.03-3.12-1.28-3.12-3.03,1.38-3.08,3.12-3.08Z"/></svg></a>
     <p>and this is just the beginning.</p>

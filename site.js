@@ -398,7 +398,7 @@ function speak() {
 
 /* ---------- December 2026: inside the maze, then above it ----------
    Everyone sees only the stretch around them. Scrolling lifts you out until the whole maze shows. */
-const whole = $('#whole'), maze = $('#maze'), says = $$('.w-text li'), gaps = $$('.gaps li'), veil = $('.veil');
+const whole = $('#whole'), maze = $('#maze'), says = $$('.w-text li'), gaps = $$('.gaps li'), veil = $('.veil'), arm = $('.lay');
 function startMaze() {
   if (still) return;
   const gl = maze.getContext('webgl2', { antialias: true, alpha: false }); if (!gl) return;
@@ -418,13 +418,12 @@ function startMaze() {
   runs((i, j) => j === 0 || j === N || !open[id(j, i)].has(id(j - 1, i)), (a, b, j) => walls.push([j - HALF, (a + b) / 2 - HALF, T, b - a + T]));
   // Four groups of people, one in each quarter, each stuck on one of the problems
   const taken = new Set(), pick = (x, z, ok) => { let best = 0, d = 1e9; for (let c = 0; c < N * N; c++) { const e = Math.hypot(X(c) - x, Z(c) - z); if (e < d && !taken.has(c) && ok(c)) { d = e; best = c; } } taken.add(best); return best; };
-  const dead = c => open[c].size === 1 && c !== start && c !== goal, people = [], spots = [], add = (c, col, dx = 0, dz = 0, beat = people.length * 1.7) => people.push({ c, col, dx, dz, beat });
-  const AMBER = [.96, .69, .05], TEAL = [.07, .6, .62], VIOLET = [.47, .4, .93], INK = [.08, .075, .06];
-  add(start, INK);
-  const a = pick(-3, -3, c => c % N && !open[c].has(c - 1) && !taken.has(c - 1)); taken.add(a - 1); add(a, AMBER, 0, 0, 0); add(a - 1, AMBER, 0, 0, 0); spots.push([X(a) - .5, Z(a)]);
-  const b = pick(3, -3, c => open[c].size > 1 && c % N < N - 1 && open[c].has(c + 1)); taken.add(b + 1); add(b, TEAL); add(b + 1, VIOLET); spots.push([X(b) + .5, Z(b)]);
-  const d = pick(-3.8, 3.3, dead); add(d, VIOLET); spots.push([X(d), Z(d)]);
-  const e = pick(3.8, 3.3, dead); add(e, TEAL, -.2, -.24); add(e, AMBER, .21, -.2); add(e, VIOLET, 0, .1); spots.push([X(e), Z(e)]);
+  const dead = c => open[c].size === 1 && c !== start && c !== goal, people = [], spots = [], add = (c, dx = 0, beat = people.length * 1.7) => people.push({ c, dx, beat });
+  add(start);
+  const a = pick(-3, -3, c => c % N && !open[c].has(c - 1) && !taken.has(c - 1)); taken.add(a - 1); add(a, 0, 0); add(a - 1, 0, 0); spots.push([X(a) - .5, Z(a)]);
+  const b = pick(3, -3, c => open[c].size > 1 && c % N < N - 1 && open[c].has(c + 1)); taken.add(b + 1); add(b); add(b + 1); spots.push([X(b) + .5, Z(b)]);
+  const d = pick(-3.8, 3.3, dead); add(d); spots.push([X(d), Z(d)]);
+  const e = pick(3.8, 3.3, dead); add(e, -.75); add(e, 0); add(e, .75); spots.push([X(e), Z(e)]);
   const P = people.length, along = (way, q) => { for (let i = 1; i < way.length; i++) { const l = Math.hypot(way[i][0] - way[i - 1][0], way[i][1] - way[i - 1][1]); if (q <= l || i === way.length - 1) { const k = Math.min(1, q / l); return [mix(way[i - 1][0], way[i][0], k), mix(way[i - 1][1], way[i][1], k)]; } q -= l; } };
   // Everyone joins the best path and spreads out along it
   const best = []; for (let c = start; c !== -1; c = ahead[c]) best.push(c);
@@ -433,45 +432,37 @@ function startMaze() {
     const end = Math.round(best.length * mix(.3, .93, i / (P - 1))), on = []; for (let k = p.joins; k !== end; k += Math.sign(end - k)) on.push(best[k]);
     p.way = [...p.off, ...on, best[end]].map(c => [X(c), Z(c)]); p.far = p.way.length - 1;
   });
-  // The best path, with its corners rounded off by hand
-  let line = [[0, HALF + .75], ...route(start)]; line[line.length - 1][1] = -HALF - .75;
-  for (let k = 0; k < 3; k++) { const o = [line[0]]; for (let i = 0; i < line.length - 1; i++) { const [p, q] = [line[i], line[i + 1]]; o.push([mix(p[0], q[0], .25), mix(p[1], q[1], .25)], [mix(p[0], q[0], .75), mix(p[1], q[1], .75)]); } o.push(line[line.length - 1]); line = o; }
-  const ink = []; let len = 0;
-  line.forEach((p, i) => { const q = line[Math.max(0, i - 1)], r = line[Math.min(line.length - 1, i + 1)], dx = r[0] - q[0], dz = r[1] - q[1], l = Math.hypot(dx, dz) || 1; len += Math.hypot(p[0] - q[0], p[1] - q[1]); for (const s of [-.095, .095]) ink.push(p[0] - dz / l * s, .02, p[1] + dx / l * s, len, 0, 0); });
-  const tip = line[line.length - 1], head = []; for (const [x, z] of [[-.34, .06], [.34, .06], [0, -.52]]) head.push(tip[0] + x, .025, tip[1] + z, len, 0, 0);
-
+  // The best path, one tile for every step
+  const line = [[0, HALF + .5], ...route(start)], K = line.length; line[K - 1][1] = -HALF - .5;
   const u = program(gl, `
-    layout(location=0) in vec3 pos; layout(location=1) in vec3 nor; layout(location=2) in vec3 at; layout(location=3) in vec3 size; layout(location=4) in vec3 col;
-    uniform mat4 view; uniform vec2 shift; uniform highp int kind; uniform highp float up; out vec3 w, n, c; out vec2 l;
-    void main(){ w = kind == 3 ? pos : pos * size + at; if (kind == 0) w.y *= up; n = nor; c = col; l = pos.xz * size.xz; gl_Position = view * vec4(w, 1.); gl_Position.xy += shift * gl_Position.w; }`, `
-    in vec3 w, n, c; in vec2 l; out vec4 o;
-    uniform highp int kind; uniform highp float up; uniform float rise, clear, drawn, now; uniform vec3 who[${P}];
-    float h(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
-    float v(vec2 p){ vec2 i = floor(p), f = fract(p); f *= f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + 1.), f.x), f.y); }
+    layout(location=0) in vec3 pos; layout(location=1) in vec3 nor; layout(location=2) in vec3 at; layout(location=3) in vec3 size;
+    uniform mat4 view; uniform vec2 shift; uniform highp int kind; uniform highp float up; out vec3 w, n; out vec2 l;
+    void main(){ vec3 p = pos; if (kind == 3) p.xz = vec2(p.x - p.z, p.x + p.z) * .7071; w = p * size + at; if (kind == 0) w.y *= up; n = nor; l = pos.xz; gl_Position = view * vec4(w, 1.); gl_Position.xy += shift * gl_Position.w; }`, `
+    in vec3 w, n; in vec2 l; out vec4 o;
+    uniform highp int kind; uniform float rise, clear, now, pitch; uniform vec3 who[${P}];
+    const vec3 GROUND = vec3(251) / 255., INK = vec3(0, 19, 22) / 255., P700 = vec3(0, 76, 88) / 255., P500 = vec3(0, 134, 154) / 255., P300 = vec3(77, 210, 231) / 255., P200 = vec3(153, 229, 241) / 255., PRIMARY = vec3(0, 191, 220) / 255., BLUE = vec3(180, 200, 248) / 255., PINK = vec3(230, 175, 232) / 255., LIME = vec3(215, 242, 20) / 255.;
+    float h(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5) * .96 + .02; }
     void main(){
-      vec3 board = vec3(241, 243, 241) / 255., b = board; float al = 1.;
-      if (kind == 0) { b = n.y > .5 ? vec3(.141, .2, .651) * (.95 + .12 * v(w.xz * vec2(9, 3))) : (abs(n.x) > .5 ? vec3(.835, .872, .945) : vec3(.905, .925, .955)) * mix(.88, 1.03, min(1., w.y / ${TALL})); if (n.y < .5 && w.y > ${TALL} * up - .035) b = mix(b, vec3(.141, .2, .651), rise); }
-      if (kind == 1) b = c * (.66 + .42 * max(0., dot(normalize(n), normalize(vec3(-.4, .8, .45)))));
-      if (kind == 3) { if (n.x > drawn) discard; b = vec3(.812, .2, .161); }
-      float puff = v(w.xz * 1.1 + now * .05) * .6 + v(w.xz * 2.7 - now * .04) * .4, see = 0.;
-      for (int i = 0; i < ${P}; i++) see = max(see, 1. - smoothstep(who[i].z - .55, who[i].z + .55, distance(w.xz, who[i].xy) + (puff - .5) * 1.1 * rise));
-      see = max(see, 1. - smoothstep(clear - 1.6, clear, distance(w.xz, vec2(0, 5.5)) + (puff - .5) * 2.4));
-      float edge = max(abs(w.x), abs(w.z)) + (puff - .5) * 1.3;
-      vec3 cloud = mix(board, mix(vec3(.93, .945, .965), vec3(.745, .795, .865), puff), rise * (1. - smoothstep(4.9, 6.1, edge)));
-      if (kind == 4) { vec2 q = abs(l) - (c.xy - .17); al = .2 * see * (1. - smoothstep(0., .17, length(max(q, 0.)))); o = vec4(.12, .16, .3, al); return; }
-      o = vec4(mix(cloud, b, see), 1.);
+      if (kind == 3) { vec2 q = abs(l) - .38; float d = length(max(q, 0.)) - .12, e = fwidth(d); o = vec4(LIME, 1. - smoothstep(-e, 0., d)); return; }
+      // Everything sits on one grid of pixels, the same pitch as the dots
+      vec2 g = w.xz / pitch, cell = floor(g), f = g - cell - .5, mid = (cell + .5) * pitch;
+      float field = step(h(cell), rise), e = max(fwidth(g.x), fwidth(g.y));
+      vec3 b = n.y > .5 ? P200 : mix(abs(n.x) > .5 ? (n.x > 0. ? PRIMARY : BLUE) : PINK, P500, field);
+      if (kind == 2) { float dot = (1. - smoothstep(.09, .09 + e, length(f))) * (1. - smoothstep(.2, .45, e)); b = mix(mix(GROUND, P700, field), field > .5 ? P300 : INK, dot * mix(.13, .24, field)); }
+      float see = 1. - smoothstep(clear - 1.8, clear, distance(mid, vec2(0, 5.5)));
+      for (int i = 0; i < ${P}; i++) see = max(see, 1. - smoothstep(who[i].z - .5, who[i].z + .5, distance(mid, who[i].xy)));
+      float r = h(cell + 7.), loose = step(.01, see);
+      if (max(abs(mid.x), abs(mid.y)) < ${HALF + .05} && h(cell + 3.) < rise && see < clamp(r + .1 * sin(now * .9 + r * 40.), .02, .98) && max(abs(f.x), abs(f.y)) < mix(.51, .417, loose)) b = PRIMARY;
+      o = vec4(b, 1.);
     }`);
   const buf = (d, kind = gl.ARRAY_BUFFER) => { const b = gl.createBuffer(); gl.bindBuffer(kind, b); gl.bufferData(kind, d, gl.STATIC_DRAW); return b; };
   const shape = (verts, inst) => { const vao = gl.createVertexArray(); gl.bindVertexArray(vao); buf(new Float32Array(verts)); for (const i of [0, 1]) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 24, i * 12); }
     let ib = null; if (inst) { ib = buf(new Float32Array(inst)); for (const i of [0, 1, 2]) { gl.enableVertexAttribArray(i + 2); gl.vertexAttribPointer(i + 2, 3, gl.FLOAT, false, 36, i * 12); gl.vertexAttribDivisor(i + 2, 1); } } return { vao, ib, n: verts.length / 6 }; };
   const cube = []; for (const [nx, ny, nz] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, 0, 1], [0, 0, -1]]) { const s = [ny || nz ? 1 : 0, 0, nx ? 1 : 0], t = [0, ny ? 0 : 1, ny ? 1 : 0]; for (const [p, q] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) cube.push(...[0, 1, 2].map(i => ([nx, ny, nz][i] + s[i] * p + t[i] * q) / 2), nx, ny, nz); }
   const flat = []; for (const [p, q] of [[-.5, -.5], [.5, -.5], [.5, .5], [-.5, -.5], [.5, .5], [-.5, .5]]) flat.push(p, 0, q, 0, 1, 0);
-  const side = [[.21, 0], [.2, .05], [.1, .24], [.08, .32]]; for (let i = 0; i <= 8; i++) { const g = -1.1 + i / 8 * 2.67; side.push([Math.cos(g) * .135, .44 + Math.sin(g) * .135]); }
-  const pawn = [], S = 20, ring = (i, k) => { const [r, y] = side[i], g = k / S * 6.2832, [q, z] = side[Math.min(i + 1, side.length - 1)], [q0, z0] = side[Math.max(i - 1, 0)], up = q0 - q, out = z - z0; return [Math.cos(g) * r, y, Math.sin(g) * r, Math.cos(g) * out, up, Math.sin(g) * out]; };
-  for (let i = 0; i < side.length - 1; i++) for (let k = 0; k < S; k++) pawn.push(...ring(i, k), ...ring(i + 1, k), ...ring(i + 1, k + 1), ...ring(i, k), ...ring(i + 1, k + 1), ...ring(i, k + 1));
-  const boxes = shape(cube, walls.flatMap(([x, z, w, d]) => [x, TALL / 2, z, w, TALL, d, 0, 0, 0])), floor = shape(flat, [0, 0, 0, 60, 1, 60, 0, 0, 0]);
-  const shade = shape(flat, walls.flatMap(([x, z, w, d]) => [x + .06, .004, z + .07, w + .34, 1, d + .34, w / 2 + .17, d / 2 + .17, 0])), team = new Float32Array(P * 9), pawns = shape(pawn, team), path = shape(ink), arrow = shape(head);
-  gl.enable(gl.DEPTH_TEST); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(241 / 255, 243 / 255, 241 / 255, 1);
+  const boxes = shape(cube, walls.flatMap(([x, z, w, d]) => [x, TALL / 2, z, w, TALL, d, 0, 0, 0])), floor = shape(flat, [0, 0, 0, 60, 1, 60, 0, 0, 0]), laid = new Float32Array(K * 9), tiles = shape(flat, laid);
+  const faces = people.slice(1).map((p, i) => { const f = new Image(216, 216); f.src = `assets/audria/people/${i + 1}.webp`; f.alt = ''; f.className = 'face'; arm.before(f); return f; });
+  gl.enable(gl.DEPTH_TEST); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(251 / 255, 251 / 255, 251 / 255, 1);
   const who = new Float32Array(P * 3), M = new Float32Array(16);
   function look(eye, to, fov, asp) { // projection times view, written out
     let f = [0, 1, 2].map(i => to[i] - eye[i]); const fl = Math.hypot(...f); f = f.map(v => v / fl); const rl = Math.hypot(f[0], f[2]), r = [-f[2] / rl, 0, f[0] / rl], up = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]], y = 1 / Math.tan(fov / 2), x = y / asp, a = .03, b = 90, dot = v => v[0] * eye[0] + v[1] * eye[1] + v[2] * eye[2];
@@ -483,28 +474,37 @@ function startMaze() {
     const s = progress(whole), cw = maze.clientWidth, ch = maze.clientHeight, dpr = Math.min(devicePixelRatio, 2), wide = cw > 860;
     if (maze.width !== Math.round(cw * dpr) || maze.height !== Math.round(ch * dpr)) { maze.width = Math.round(cw * dpr); maze.height = Math.round(ch * dpr); }
     gl.viewport(0, 0, maze.width, maze.height);
-    const rise = ease(.3, .52, s), tilt = mix(.05, 1.33, ease(.28, .46, s)), away = ease(.36, .54, s), clear = ease(.65, .8, s) * 15, go = ease(.8, .97, s);
-    const size = wide ? Math.min(cw * .54, ch * .8) : Math.min(cw * .9, ch - 350), fov = mix(wide ? 1.1 : 1.25, .55, rise), top = (HALF + .75) / (size / ch * Math.tan(.275));
+    const rise = ease(.3, .52, s), tilt = mix(.05, 1.566, ease(.28, .48, s)), away = ease(.36, .54, s), clear = ease(.65, .8, s) * 15, go = ease(.8, .97, s), lay = ease(.79, .95, s) * (K - 1);
+    const size = wide ? Math.min(cw * .54, ch * .8) : Math.min(cw * .9, ch - 350), fov = mix(wide ? 1.1 : 1.25, .55, rise), unit = size / (HALF + .75) / 2, disc = Math.max(30, unit * .82), top = (HALF + .75) / (size / ch * Math.tan(.275));
     const walk = HALF + mix(1.5, -2.3, clamp(s / .36)), D = Math.exp(mix(Math.log(1.6), Math.log(top), away)), sway = Math.sin(t * .5) * .035 * (1 - rise);
     const to = [mix(Math.sin(sway) * 1.6, 0, away), mix(.4, 0, away), mix(walk - 1.6, 0, away)], eye = [to[0] - Math.sin(sway) * D * Math.cos(tilt), to[1] + Math.sin(tilt) * D, to[2] + Math.cos(tilt) * D];
     look(eye, to, fov, cw / ch);
     const sx = wide ? rise * (2 * (cw * .965 - size / 2) / cw - 1) : 0, sy = wide ? rise * -.05 : rise * -((310 + ch) / ch - 1);
+    const spot = (x, z) => { const q = M[3] * x + M[11] * z + M[15]; return [((M[0] * x + M[8] * z + M[12]) / q + sx + 1) / 2 * cw, (1 - (M[1] * x + M[9] * z + M[13]) / q - sy) / 2 * ch]; };
+    const pop = ease(.46, .52, s);
     people.forEach((p, i) => {
-      const next = p.way[1] || p.way[0], pace = p.dx || p.dz ? 0 : .22 * (.5 + .5 * Math.sin(t * .8 + p.beat)), [ax, az] = along(p.way, go * p.far), k = ease(0, .12, go);
-      let x = mix(p.way[0][0] + p.dx + (next[0] - p.way[0][0]) * pace, ax, k), z = mix(p.way[0][1] + p.dz + (next[1] - p.way[0][1]) * pace, az, k), big = 1.15;
-      if (!i) { const w = clamp(walk, -HALF, HALF + 2); z = mix(w, z, ease(.46, .56, s)); big *= ease(.4, .5, s); }
-      team.set([x, 0, z, big, big, big, ...p.col], i * 9); who.set([x, z, i ? 1.25 : mix(5.2, 1.25, rise)], i * 3);
+      const next = p.way[1] || p.way[0], pace = i > 5 ? 0 : .2 * (.5 + .5 * Math.sin(t * .8 + p.beat)), [ax, az] = along(p.way, go * p.far), k = ease(0, .12, go), dx = p.dx * disc / unit;
+      let x = mix(p.way[0][0] + dx + (next[0] - p.way[0][0]) * pace, ax, k), z = mix(p.way[0][1] + (next[1] - p.way[0][1]) * pace, az, k);
+      if (!i) { x = 0; z = mix(clamp(walk, -HALF, HALF + 2), HALF - .5, ease(.46, .56, s)); }
+      who.set([x, z, i ? 1.3 : mix(5.2, 1.1, rise)], i * 3);
+      if (i) { const f = faces[i - 1], [px, py] = spot(x, z); f.style.visibility = pop ? 'visible' : 'hidden'; if (pop) f.style.transform = `translate(${px - 108}px,${py - 108}px) scale(${disc / 216 * pop})`; }
     });
-    gl.bindBuffer(gl.ARRAY_BUFFER, pawns.ib); gl.bufferSubData(gl.ARRAY_BUFFER, 0, team);
-    gl.uniformMatrix4fv(u.view, false, M); gl.uniform2f(u.shift, sx, sy); gl.uniform1f(u.rise, rise); gl.uniform1f(u.up, mix(3.4, 1, ease(.27, .47, s))); veil.style.opacity = ease(.25, .31, s) * (1 - ease(.56, .6, s)); gl.uniform1f(u.clear, clear); gl.uniform1f(u.now, t); gl.uniform1f(u.drawn, ease(.79, .95, s) * (len + .1) - .05); gl.uniform3fv(u['who[0]'], who);
+    // A hand lays the path, tile by tile
+    line.forEach(([x, z], k) => { const r = lay > 0 ? .62 * clamp((lay - k + .3) / .3) : 0; laid.set([x, .16 + k * .0005, z, r, 1, r, 0, 0, 0], k * 9); });
+    const come = ease(.72, .785, s); arm.style.visibility = come ? 'visible' : 'hidden';
+    if (come) { const [px, py] = spot(...along(line, Math.max(.001, lay))); arm.style.transform = `translate(${px + (1 - come) * cw * .6}px,${py - (1 - come) * cw * .15}px) scale(${Math.max(.32, unit * .62 / 92.8 * 1.2)})`; }
+    // Flat ground slides in under the words
+    const cover = ease(.25, .32, s); veil.style.transform = wide ? `translateX(${(cover - 1) * 100}%)` : `translateY(${(cover - 1) * 100}%)`;
+    veil.style.width = wide ? cw * .965 - size - 12 + 'px' : ''; veil.style.height = wide ? '' : (310 + ch - size) / 2 - 8 + 'px';
+    gl.bindBuffer(gl.ARRAY_BUFFER, tiles.ib); gl.bufferSubData(gl.ARRAY_BUFFER, 0, laid);
+    gl.uniformMatrix4fv(u.view, false, M); gl.uniform2f(u.shift, sx, sy); gl.uniform1f(u.rise, rise); gl.uniform1f(u.up, mix(3.4, .2, ease(.27, .47, s))); gl.uniform1f(u.clear, clear); gl.uniform1f(u.now, t); gl.uniform1f(u.pitch, wide ? .2 : .4); gl.uniform3fv(u['who[0]'], who);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    const put = (m, kind, n) => { gl.uniform1i(u.kind, kind); gl.bindVertexArray(m.vao); n ? gl.drawArraysInstanced(gl.TRIANGLES, 0, m.n, n) : gl.drawArrays(m === path ? gl.TRIANGLE_STRIP : gl.TRIANGLES, 0, m.n); };
-    put(boxes, 0, walls.length); put(pawns, 1, P); put(floor, 2, 1); gl.enable(gl.BLEND); gl.depthMask(false); put(shade, 4, walls.length); gl.depthMask(true); gl.disable(gl.BLEND);
-    if (s > .78) { put(path, 3); if (s > .94) put(arrow, 3); }
+    const put = (m, kind, n) => { gl.uniform1i(u.kind, kind); gl.bindVertexArray(m.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, m.n, n); };
+    put(boxes, 0, walls.length); put(floor, 2, 1); if (lay > 0) { gl.enable(gl.BLEND); put(tiles, 3, K); gl.disable(gl.BLEND); }
     // The problems sit under the people who have them
     gaps.forEach((g, i) => {
-      const [x, z] = [spots[i][0], spots[i][1] + (wide ? .85 : 1)], q = M[3] * x + M[11] * z + M[15], on = ease(.5 + i * .025, .54 + i * .025, s) * (1 - ease(.64, .68, s)), w = g.offsetWidth / 2;
-      const mid = wide ? cw * .965 - size / 2 : cw / 2, at = ((M[0] * x + M[8] * z + M[12]) / q + sx + 1) / 2 * cw, gap = i < 2 ? 5 : wide ? 26 : 14, px = i % 2 ? Math.max(at, mid + w + gap) : Math.min(at, mid - w - gap), py = (1 - (M[1] * x + M[9] * z + M[13]) / q - sy) / 2 * ch;
+      const [at, py] = spot(spots[i][0], spots[i][1] + (wide ? .62 : .78)), on = ease(.5 + i * .025, .54 + i * .025, s) * (1 - ease(.64, .68, s)), w = g.offsetWidth / 2;
+      const mid = wide ? cw * .965 - size / 2 : cw / 2, gap = i < 2 ? 5 : wide ? 26 : 14, px = i % 2 ? Math.max(at, mid + w + gap) : Math.min(at, mid - w - gap);
       g.style.opacity = on; g.style.visibility = on ? 'visible' : 'hidden'; if (on) g.style.transform = `translate(${clamp(px, w + 8, cw - w - 8) - w}px,${py}px)`;
     });
     const at = s < .19 ? 0 : s < .36 ? 1 : s < .65 ? 2 : s < .8 ? 3 : 4; if (at !== step) { step = at; says.forEach((l, i) => l.classList.toggle('on', i === at)); }
@@ -515,7 +515,7 @@ function startMaze() {
 const now = $('#now'), shots = [['mac', $('#mac'), 'Mac'], ['iphone', $('#phone'), 'iPhone']], app = { view: 'manage', mode: 'dark' };
 function showApp(change) {
   Object.assign(app, change); const { view, mode } = app;
-  document.body.dataset.au = mode; now.dataset.bg = mode === 'dark' ? '#141716' : '#eef0ee'; now.dataset.fg = mode === 'dark' ? '#eef0ef' : '#1c1f1e';
+  document.body.dataset.au = mode; now.dataset.bg = mode === 'dark' ? '#001316' : '#fbfbfb'; now.dataset.fg = mode === 'dark' ? '#fbfbfb' : '#001316';
   $$('.seg button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.view || b.dataset.mode) === (b.dataset.view ? view : mode))));
   shots.forEach(async ([key, img, name]) => {
     const pic = new Image(); pic.src = `assets/audria/${key}-${view}-${mode}.webp`;
